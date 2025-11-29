@@ -57,14 +57,16 @@ class Car:
         self.user=None
 
 class User:
-    def __init__(self, ismi, familyasi, seria,phone,email):
+    def __init__(self, ismi, familyasi, seria,phone,email,pasword):
         self.ismi = ismi
         self.familyasi = familyasi
         self.seria = seria
         self.phone=phone
         self.email=email
+        self.pasword=pasword
         self.ijaradagimashinalar = []
         self.is_active=False
+        self.is_admin=False
 
 class Order:
     def __init__(self,user,car,data_start,data_end,kun,jami):
@@ -101,7 +103,8 @@ class Taxiparck:
         seria=input("seria kiriting")
         phone=self.telefontek()
         email=self.emailtek()
-        t1=User(ismi,familyasi,seria,phone,email)
+        pasword=int(input("password"))
+        t1=User(ismi,familyasi,seria,phone,email,pasword)
         self.user.append(t1)
 
     def ismtek(self):
@@ -361,9 +364,18 @@ class Taxiparck:
     def view_balans(self):
         print(f"kompanyaning hozirgi balansi:{self.balance}so'm")
 
+    def login(self):
+        name=input("username:")
+        pasword=int(input("password:"))
+        for item in self.user:
+            if item.ismi==name and item.pasword==pasword:
+                return item,True
+            return 1,False
 
 
-def parc_menegr(p:Taxiparck):
+
+
+def admin(p:Taxiparck):
     while True:
         kod = input("1.add car\n2.add user\n3.view car\n4.view user\n5.edit car\n6.edit user\n7.ijaraga berish\n8.ijarani qabul qilish\n9.view berilmagan\n10.view berilgan\n11.band qilish\n12.view balans\n13.band qilingan mashinani olish\n14.break\n->")
         if kod=="1":
@@ -393,10 +405,39 @@ def parc_menegr(p:Taxiparck):
         elif kod=="13":
             p.ban_ijaraolish()
         elif kod=="14":
-            break
+            parc(p)
         else:
             print("ko'rsatilganlaridan birini kiriting")
 
+def taxi():
+    while True:
+        kod=input("1.tahrirlash\n2.bo'sh mashinalar\n3.chiqish\n->")
+        if kod=="1":
+            p.user_edit()
+        elif kod=="2":
+            p.view_berilmagan()
+        elif kod=="3":
+            parc(p)
+        else:
+            print("ko'rsatilganlaridan birini tanlang")
+
+
 
 p=Taxiparck()
-parc_menegr(p)
+amin=User("admin","admin",1,'+998330610006','admin@gmail.com',0000)
+admin.is_admin=True
+p.user.append(amin)
+
+def parc(p:Taxiparck):
+    while True:
+        user=p.login()
+        if user[1]:
+            print("xush kelibsiz admin")
+            admin(p)
+        elif user[0]:
+            print("xush kelibsiz user")
+            taxi()
+        else:
+            print("user yoki password xato")
+
+parc(p)
